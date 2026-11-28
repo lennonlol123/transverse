@@ -17,13 +17,13 @@
       <radialGradient id="thWash" cx="1160" cy="610" r="980" gradientUnits="userSpaceOnUse"><stop offset="0" class="th-wash-a"/><stop offset=".55" class="th-wash-m"/><stop offset="1" class="th-wash-b"/></radialGradient>
     </defs>
 
-    <!-- Wall and floor. -->
-    <rect x="0" y="0" width="1440" height="900" fill="#ECE9E3"/>
-    <rect x="0" y="830" width="1440" height="70" fill="#D8D3CA"/>
-    <path d="M0 830 H1440" stroke="#BDB7AD" stroke-width="1.5"/>
+    <!-- Wall and floor (they run on past the poster's frame, for portrait screens). -->
+    <rect x="-2000" y="-2000" width="5440" height="2830" fill="#ECE9E3"/>
+    <rect x="-2000" y="830" width="5440" height="2000" fill="#D8D3CA"/>
+    <path d="M-2000 830 H3440" stroke="#BDB7AD" stroke-width="1.5"/>
     <ellipse cx="560" cy="842" rx="300" ry="34" fill="url(#thPool)"/>
     <!-- When the door opens, the next Universe's light washes over the wall and the floor. -->
-    <rect class="th-wash" x="0" y="0" width="1440" height="900" fill="url(#thWash)"/>
+    <rect class="th-wash" x="-2000" y="-2000" width="5440" height="4830" fill="url(#thWash)"/>
 
     <!-- The Universes already crossed: small closed doors along the wall, framed in each world's colour. -->
     <g id="thPast" class="th-past"></g>

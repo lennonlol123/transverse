@@ -166,3 +166,17 @@ html[lang="zh-CN"] h1,html[lang="zh-CN"] h2,html[lang="zh-CN"] h3{font-weight:70
 .lang-corner{position:fixed;top:26px;right:32px;z-index:5}
 /* Pages cached from an earlier release still carry a bare .lang-switch link: keep it in the corner too. */
 .lang-switch{position:fixed;top:26px;right:32px;z-index:5;font-size:13px;font-weight:700;letter-spacing:.12em;color:#8A8A8A;text-decoration:none}
+
+/* Phones (2026-11-28): the header keeps to two rows (the mark with ENTER and the language on the first, the links
+   on the second), and the Enter page keeps its space under the header. */
+@media (max-width:640px){
+  .bar .wrap{gap:12px 16px;padding-top:14px;padding-bottom:12px}
+  .bar .mark{order:1}
+  .bar .bar-right{order:2;gap:16px}
+  .bar .nav{order:3;flex:1 0 100%;flex-wrap:nowrap;gap:22px;overflow-x:auto;scrollbar-width:none}
+  .bar .nav a{white-space:nowrap;padding:4px 0}
+  .bar .wrap>.small-caps{order:3;flex:1 0 100%}
+  .bar .btn.small{padding:9px 16px}
+  .gate{padding-top:44px;padding-bottom:56px;gap:32px}
+  .door h2{font-size:40px}
+}

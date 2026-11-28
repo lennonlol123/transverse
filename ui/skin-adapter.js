@@ -1,5 +1,5 @@
 /* Only opaque cosmetic coordinates and already-public labels enter this module.
- * Interface version: transverse-white-v11 (v2 = v1 + change-only motion, input held in place while computing;
+ * Interface version: transverse-white-v12 (v2 = v1 + change-only motion, input held in place while computing;
  * v3 = v2 + fixed panel heights, centred opponent, darker secondary text #716E68, Space Grotesk for buttons and labels;
  * v4 = v3 + a letterboxed reveal on the first Encounter of each Universe, input inert until the panels return;
  * v5 = v4 + between Encounters the prompt sits above the note field (same words), the opponent leaves, note field focused;
@@ -16,7 +16,10 @@
  *      after the letter of Universes I–IV the scene dims ("Universe N · End") and the stage follows by itself;
  * v10 = v9 + one colour per world (forest green, night navy, warm sienna, dusk rose, brass ochre), the same on
  *      the site, in the game and on the letter's seal;
- * v11 = v10 + the run bar reads "Universe N · Episodes 4" (no "of 5"), as the research interface shows no total).
+ * v11 = v10 + the run bar reads "Universe N · Episodes 4" (no "of 5"), as the research interface shows no total;
+ * v12 = v11 + phones (≤ 700 px wide): one column (scene, YOU | TURN | THEM, Record, hand and keys at the bottom),
+ *      one screen tall, or scrolling with the hand pinned on short screens; the latest-feedback box no longer stays
+ *      invisible after a note is filed (its fade from the sheet was not cancelled once it moved to the Record)).
  * - Each Universe has one painting and one opponent figure. The same figure stands in
  *   every Encounter of that Universe, so appearance can never covary with a mechanism.
  * - Each card shows an abstract sign. Signs are bound to card NAMES (never to what a
@@ -49,7 +52,7 @@
   }
   // Trail mark: one per Encounter already played in this Episode. Neutral, the same everywhere.
   const MARK = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="#FFFFFF" fill-opacity=".92" stroke="#161616" stroke-width="3"/></svg>');
-  const INTERFACE = 'transverse-white-v11';
+  const INTERFACE = 'transverse-white-v12';
   let context = {universe:1, episode:1, encounter:0};
   const classes = [
     ['.bevel,.hud,.tray,.hud-side,.hud-turn', 'tv-panel'],
@@ -466,7 +469,7 @@
     const near = {left: R.left + 16, width: R.width - 32, height: 44,
       top: Math.max(view.top, Math.min(view.bottom - 44, view.top + (view.bottom - view.top) * .4))};
     const fade = [{opacity: 1}, {opacity: 0}], quick = {duration: 240, easing: 'ease-out', fill: 'forwards'};
-    for (const child of tray.children) child.animate(fade, quick);
+    const fades = [...tray.children].map(child => child.animate(fade, quick));   // cancelled in finish, also for children that leave the tray
     try { tray.animate(fade, {...quick, pseudoElement: '::before'}); } catch (_) {}
     holdRecord(true);
     tray.classList.add('tv-filing');
@@ -481,6 +484,7 @@
       if (filing !== run) return;
       filing = null;
       tray.getAnimations({subtree: true}).forEach(x => x.cancel());
+      fades.forEach(x => x.cancel());               // the prompt moves to the Record before this point; its fade must not stay
       for (const k of ['inset', 'margin', 'left', 'top', 'width', 'height']) tray.style.removeProperty(k);
       tray.classList.remove('tv-filing'); tray.classList.add('tv-filed');
       document.body.classList.remove('tv-filing-now');

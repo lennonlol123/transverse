@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const VERSION = 'public-browser-demo-v1';
-  const INTERFACE = 'transverse-white-v11';
+  const INTERFACE = 'transverse-white-v12';
   const CONSENT = 'transverse-consent-1';
   const DB = 'transverse-v1';
   const PLAYED = 'tv-has-played-v1';
@@ -133,8 +133,7 @@
   function morph(from) {
     if (REDUCE() || !from) return Promise.resolve();
     const r = from.getBoundingClientRect();
-    const W = innerWidth, H = innerHeight, k = Math.max(W / 1440, H / 900);
-    const ox = (W - 1440 * k) / 2, oy = (H - 900 * k) / 2;
+    const {k, ox, oy} = frameStage();
     const box = document.createElement('div'); box.className = 'tv-morph';
     document.body.append(box);
     const welcome = document.getElementById('demoWelcome'); welcome.classList.add('tv-leaving');
@@ -156,6 +155,29 @@
     if (parent) parent.append(node);
     return node;
   }
+  // Framing (2026-11-28, phones). Landscape screens keep the poster's frame (viewBox 1440 × 900, slice). On a
+  // portrait screen that frame would show only the bare wall between the traveller and the door, so the stage is
+  // framed around the two of them (meet) and the wall and floor simply run on above and below; the doors already
+  // crossed then stand between the traveller and the next door. Returns the stage-unit → screen mapping.
+  const TALL_BOX = [380, 150, 900, 760];
+  let tallStage = false, marksShown = 0;
+  function frameStage() {
+    const svg = document.querySelector('.th-stage');
+    const W = innerWidth, H = innerHeight, tall = W < H;
+    const [x, y, w, h] = tall ? TALL_BOX : [0, 0, 1440, 900];
+    const k = tall ? Math.min(W / w, H / h) : Math.max(W / w, H / h);
+    const ox = (W - w * k) / 2 - x * k, oy = (H - h * k) / 2 - y * k;
+    if (svg) {
+      svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+      svg.setAttribute('preserveAspectRatio', tall ? 'xMidYMid meet' : 'xMidYMid slice');
+      // The closing panel covers exactly what is on screen, so it falls by its own height at any shape.
+      const front = svg.querySelector('.th-front rect');
+      if (front) for (const [a, v] of Object.entries({x: -ox / k - 20, y: -oy / k - 20, width: W / k + 40, height: H / k + 40})) front.setAttribute(a, v);
+    }
+    if (tall !== tallStage) { tallStage = tall; if (marksShown) journeyMarks(marksShown, false); }
+    return {k, ox, oy, tall};
+  }
+  addEventListener('resize', () => { const t = document.getElementById('threshold'); if (t && !t.hidden) frameStage(); });
   function smallDoor(parent, x, base, w, h, universe, cls) {
     const g = el('g', {class: cls}, parent);
     const id = `thClip${cls}${universe}`;
@@ -170,10 +192,12 @@
   // The Universes already crossed stand along the wall as small closed doors, each framed in its world's colour
   // with a little of its painting inside. The one just left appears as the letter is sealed (the only change).
   function journeyMarks(crossed, fresh) {
+    marksShown = crossed;
     const past = document.getElementById('thPast');
     past.replaceChildren();
     for (let u = 1; u <= crossed; u++) {
-      const g = smallDoor(past, 70 + (u - 1) * 92, 830, 60, 186, u, 'th-pdoor');
+      const g = tallStage ? smallDoor(past, 668 + (u - 1) * 92, 830, 52, 160, u, 'th-pdoor')   // between the traveller and the door
+                          : smallDoor(past, 70 + (u - 1) * 92, 830, 60, 186, u, 'th-pdoor');
       g.querySelector('path').setAttribute('stroke', HUE[u - 1]);
       g.querySelector('path').setAttribute('stroke-width', '4');
       if (fresh && u === crossed) g.classList.add('th-pdoor-new');
@@ -233,10 +257,9 @@
     await wait(1250);
     stage.classList.remove('th-walking');
   }
-  // The doorway's rectangle on screen (stage viewBox 1440 × 900, xMidYMid slice; opening 1094–1224 × 392–830).
+  // The doorway's rectangle on screen (opening 1094–1224 × 392–830 in stage units).
   function doorway() {
-    const W = innerWidth, H = innerHeight, k = Math.max(W / 1440, H / 900);
-    const ox = (W - 1440 * k) / 2, oy = (H - 900 * k) / 2;
+    const {k, ox, oy} = frameStage();
     return {left: 1094 * k + ox, top: 392 * k + oy, right: 1224 * k + ox, bottom: 830 * k + oy};
   }
   // Wait until the game shows the given Universe (welcome closed, a screen drawn), at most 10 s.
@@ -260,6 +283,7 @@
     document.getElementById('thresholdTitle').textContent = I18N.fmt ? I18N.fmt.where(universe) : `UNIVERSE 0${universe} / 05`;
     document.getElementById('thNextArt').setAttribute('href', `art/u${universe}-scene.webp`);
     document.getElementById('thSeal').setAttribute('fill', crossed ? HUE[crossed - 1] : 'none');
+    frameStage();
     journeyMarks(crossed, true);
     const button = document.getElementById('thresholdOpen');
     button.disabled = true;
@@ -314,7 +338,8 @@
     journeyMarks(5, false);
     const doors = document.getElementById('thFinale');
     doors.replaceChildren();
-    [230, 460, 690, 920, 1150].forEach((x, i) => {
+    frameStage();
+    (tallStage ? [400, 572, 744, 916, 1088] : [230, 460, 690, 920, 1150]).forEach((x, i) => {
       const g = smallDoor(doors, x, 830, 96, 330, i + 1, 'th-fdoor');
       g.querySelector('.th-fdoor-art').style.transitionDelay = g.querySelector('.th-fdoor-glow').style.transitionDelay = (i * 0.55) + 's';
     });

@@ -59,7 +59,7 @@
 .threshold[data-next="4"] .th-spill-a{stop-color:#F0B892;stop-opacity:.7}.threshold[data-next="4"] .th-spill-b{stop-color:#F0B892;stop-opacity:0}
 .threshold[data-next="5"] .th-spill-a{stop-color:#C9A974;stop-opacity:.7}.threshold[data-next="5"] .th-spill-b{stop-color:#C9A974;stop-opacity:0}
 @media(prefers-reduced-motion:reduce){.th-spill{transition:none}}
-@media(max-width:650px){.th-ui{padding:18px 16px 28px}}
+@media(max-width:650px){.th-ui{padding:18px 16px calc(24px + env(safe-area-inset-bottom))}}
 .threshold[data-next="1"] .th-glow{fill:#A8E6D8}.threshold[data-next="2"] .th-glow{fill:#F2F2EE}.threshold[data-next="3"] .th-glow{fill:#F6EBCB}
 .threshold[data-next="4"] .th-glow{fill:#FFD0AE}.threshold[data-next="5"] .th-glow{fill:#E8CB95}
 .th-glow{transition:opacity 1.4s var(--tv-ease)}.threshold.is-open .th-glow{opacity:0}
@@ -72,7 +72,7 @@
 
 /* Story beats on the threshold (2026-11-24). Every beat marks a change: arriving, looking at the
    letter, sealing it, the marks of the journey, the end. Nothing here concerns how the game works. */
-.th-front{transition:transform 1.6s var(--tv-ease);transform:translateY(-102%)}
+.th-front{transition:transform 1.6s var(--tv-ease);transform:translateY(-102%);transform-box:fill-box}
 .threshold.th-curtain-down .th-front{transform:none}
 .threshold.th-curtain-down.th-curtain-up .th-front{transform:translateY(-102%)}
 .threshold.th-pre .th-walker{transform:translateX(-640px);transition:none}
@@ -194,3 +194,5 @@ html.tv-reduced *,html.tv-reduced *::before,html.tv-reduced *::after{animation:n
 .demo-head .lang-toggle b{color:#111;border-bottom:2px solid #111;padding-bottom:2px}
 .demo-head .lang-toggle a{color:#8A8A8A;text-decoration:none;padding-bottom:4px}
 .demo-head .lang-toggle a:hover{color:#111}
+/* Phones (2026-11-28): the place and the door's button keep to one line each. */
+@media(max-width:650px){.th-bottom{gap:12px}.th-where{white-space:nowrap;font-size:12px;letter-spacing:.16em}#thresholdOpen{padding:15px 18px 15px 20px;gap:10px;letter-spacing:.16em;white-space:nowrap}.th-mark{font-size:17px}.th-sub{font-size:11px}}
