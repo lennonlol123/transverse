@@ -17,7 +17,9 @@ The game runs the study's own map pack `engine/data/pack_v3c1_v7hard4.json` and 
   bar (`demo.html`, `demo.css`), one painting and one opponent per Universe (`art/`), and the
   research display-term table (`display-terms.json`).
 - `engine/`, `src/`, `vendor/`: the original Python engine running in the browser (Pyodide).
-- Interface version marker: `transverse-white-v12` (shown under SHOW, written into exports).
+- Interface version marker: `transverse-white-v13` (shown under SHOW, written into exports).
+- `ui/guide.js`: the guide to the page (what each panel is and how to use it; no game rules). Opens once per
+  browser when the game first waits for a move; GUIDE in the top bar opens it again.
 
 ## Local preview
 

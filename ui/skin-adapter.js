@@ -1,5 +1,5 @@
 /* Only opaque cosmetic coordinates and already-public labels enter this module.
- * Interface version: transverse-white-v12 (v2 = v1 + change-only motion, input held in place while computing;
+ * Interface version: transverse-white-v13 (v2 = v1 + change-only motion, input held in place while computing;
  * v3 = v2 + fixed panel heights, centred opponent, darker secondary text #716E68, Space Grotesk for buttons and labels;
  * v4 = v3 + a letterboxed reveal on the first Encounter of each Universe, input inert until the panels return;
  * v5 = v4 + between Encounters the prompt sits above the note field (same words), the opponent leaves, note field focused;
@@ -19,7 +19,11 @@
  * v11 = v10 + the run bar reads "Universe N · Episodes 4" (no "of 5"), as the research interface shows no total;
  * v12 = v11 + phones (≤ 700 px wide): one column (scene, YOU | TURN | THEM, Record, hand and keys at the bottom),
  *      one screen tall, or scrolling with the hand pinned on short screens; the latest-feedback box no longer stays
- *      invisible after a note is filed (its fade from the sheet was not cancelled once it moved to the Record)).
+ *      invisible after a note is filed (its fade from the sheet was not cancelled once it moved to the Record);
+ * v13 = v12 + a guide to the page (guide.js: what each panel is and how to use it, once per browser and under GUIDE);
+ *      from 1180 px the working note stands beside the hand as a tall box and the Record is wider (380–500 px, 14 px
+ *      type); the door opens onto the threshold's light wall colour instead of near-black, and the panels rise in order;
+ *      END is the largest, darkest key, with an arrow, at the far end of the key row; phones can expand the Record).
  * - Each Universe has one painting and one opponent figure. The same figure stands in
  *   every Encounter of that Universe, so appearance can never covary with a mechanism.
  * - Each card shows an abstract sign. Signs are bound to card NAMES (never to what a
@@ -40,7 +44,7 @@
   function renameNode(node) {
     if (node.nodeType === Node.TEXT_NODE) {
       if (node.parentElement && SKIP.has(node.parentElement.tagName)) return;
-      if (node.parentElement && node.parentElement.closest('.demo-welcome,.demo-navigation,.demo-details')) return;
+      if (node.parentElement && node.parentElement.closest('.demo-welcome,.demo-navigation,.demo-details,.tv-guide')) return;
       const value = node.nodeValue, renamed = rename(value);
       if (renamed !== value) node.nodeValue = renamed;
       return;
@@ -52,7 +56,7 @@
   }
   // Trail mark: one per Encounter already played in this Episode. Neutral, the same everywhere.
   const MARK = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="#FFFFFF" fill-opacity=".92" stroke="#161616" stroke-width="3"/></svg>');
-  const INTERFACE = 'transverse-white-v12';
+  const INTERFACE = 'transverse-white-v13';
   let context = {universe:1, episode:1, encounter:0};
   const classes = [
     ['.bevel,.hud,.tray,.hud-side,.hud-turn', 'tv-panel'],
@@ -660,6 +664,19 @@
     document.body.classList.add('tv-closing');
     return new Promise(r => setTimeout(r, 1700));
   }
+  // Phones: the Record can take the scene's place (Expand / Collapse in its title bar); CSS shows the button only there.
+  function recordToggle() {
+    const latest = document.getElementById('scrollLatest');
+    if (!latest || document.getElementById('tvRecordSize')) return;
+    const zh = window.TVi18n && TVi18n.lang === 'zh';
+    const b = document.createElement('button');
+    b.id = 'tvRecordSize'; b.type = 'button'; b.className = 'key small tv-button tv-record-size';
+    const sync = () => { const full = !!document.body.dataset.recordFull;
+      b.textContent = full ? (zh ? '收起' : 'Collapse') : (zh ? '展开' : 'Expand'); b.setAttribute('aria-pressed', String(full)); };
+    b.onclick = () => { if (document.body.dataset.recordFull) delete document.body.dataset.recordFull; else document.body.dataset.recordFull = '1'; sync(); };
+    sync(); latest.before(b);
+  }
+  recordToggle();
   window.TVSkins = Object.freeze({setContext, observeHeader, decorate, interface:INTERFACE, fromDoor, settled, closeUniverse,
     applyCurrent:decorate, metadata:() => ({...context, interface:INTERFACE})});
   decorate();

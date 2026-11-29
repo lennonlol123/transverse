@@ -61,7 +61,8 @@ def main():
     marker = "  <script>\n    'use strict';\n    const $"
     assert marker in html
     i18n = (ROOT / 'ui/i18n.js').read_text()
-    html = html.replace(marker, '<script>' + i18n + '</script><script>' + adapter + '</script><script src="src/local-api.js"></script>\n' + marker, 1)
+    guide = (ROOT / 'ui/guide.js').read_text()
+    html = html.replace(marker, '<script>' + i18n + '</script><script>' + adapter + '</script><script>' + guide + '</script><script src="src/local-api.js"></script>\n' + marker, 1)
     old = """    async function request(path, body) {
       const opts = { cache:'no-store', headers:{'X-AGII-Token':token}, signal:AbortSignal.timeout(10000) };
       if (body !== undefined) { opts.method = 'POST'; opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }

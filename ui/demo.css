@@ -196,3 +196,24 @@ html.tv-reduced *,html.tv-reduced *::before,html.tv-reduced *::after{animation:n
 .demo-head .lang-toggle a:hover{color:#111}
 /* Phones (2026-11-28): the place and the door's button keep to one line each. */
 @media(max-width:650px){.th-bottom{gap:12px}.th-where{white-space:nowrap;font-size:12px;letter-spacing:.16em}#thresholdOpen{padding:15px 18px 15px 20px;gap:10px;letter-spacing:.16em;white-space:nowrap}.th-mark{font-size:17px}.th-sub{font-size:11px}}
+/* Guide to the play page (guide.js): the page dims around one panel at a time; a small card says what it is. */
+.tv-guide{position:fixed;inset:0;z-index:1200;pointer-events:auto}
+.tv-guide-dim{position:fixed;inset:0;background:rgba(24,23,21,.5);transition:clip-path .35s var(--tv-ease)}
+.tv-guide-hole{position:fixed;border-radius:4px;box-shadow:0 0 0 2px rgba(255,255,255,.9);pointer-events:none;
+  transition:left .35s var(--tv-ease),top .35s var(--tv-ease),width .35s var(--tv-ease),height .35s var(--tv-ease)}
+.tv-guide-card{position:fixed;box-sizing:border-box;padding:18px 20px 14px;background:#FFFFFF;color:#161616;border-radius:3px;
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.45);font:15px/1.6 "Space Grotesk","Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.tv-guide-card.tv-guide-in{animation:tv-guide-in .3s var(--tv-ease) both}
+@keyframes tv-guide-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tv-guide-count{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.22em;color:#716E68}
+.tv-guide-card h2{margin:0 0 6px;font:600 19px/1.25 var(--tv-font-display,"Space Grotesk"),"PingFang SC","Microsoft YaHei",serif;letter-spacing:.01em}
+.tv-guide-text{margin:0;color:#3A3833}
+.tv-guide-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.tv-guide-actions span{display:flex;gap:8px;margin-left:auto}
+.tv-guide-actions button{font:600 11px/1 "Space Grotesk","Helvetica Neue",Helvetica,Arial,"PingFang SC",sans-serif;letter-spacing:.2em;text-transform:uppercase;
+  padding:11px 14px;min-height:38px;border-radius:2px;cursor:pointer;background:#FFFFFF;color:#161616;border:1px solid #DAD7D0;touch-action:manipulation}
+.tv-guide-actions .tv-guide-next{background:#161616;color:#FFFFFF;border-color:#161616}
+.tv-guide-actions .tv-guide-skip{border-color:transparent;color:#716E68;padding-left:0}
+.tv-guide-actions button:focus-visible{outline:2px solid #161616;outline-offset:2px}
+.tv-guide-actions button[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.tv-guide-hole,.tv-guide-dim{transition:none}.tv-guide-card.tv-guide-in{animation:none}}

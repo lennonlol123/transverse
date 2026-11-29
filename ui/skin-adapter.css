@@ -218,10 +218,12 @@ body.tv-reveal.tv-rv-2 .idol > * { opacity:1; transform:none; transition:opacity
 body.tv-reveal .tv-caption, body.tv-reveal .tv-trail { opacity:0; }
 body.tv-reveal.tv-rv-4 .tv-caption, body.tv-reveal.tv-rv-4 .tv-trail { opacity:1; transition:opacity .4s var(--tv-ease); }
 body.tv-reveal :is(.topbar, .demo-navigation, .demo-details, .hud, .tray, .journal) { opacity:0; }
-body.tv-reveal.tv-rv-4 :is(.topbar, .demo-navigation, .hud) { opacity:1; transition:opacity .4s var(--tv-ease); }
-body.tv-reveal.tv-rv-4 .tray { opacity:1; transition:opacity .4s var(--tv-ease) .12s; }
-body.tv-reveal.tv-rv-4 .journal { opacity:1; transition:opacity .4s var(--tv-ease) .24s; }
-body.tv-reveal::before { content:""; position:fixed; inset:0; z-index:899; background:#0E0E0D; opacity:0; pointer-events:none; }
+body.tv-reveal :is(.hud, .tray, .journal) { transform:translateY(10px); }
+body.tv-reveal.tv-rv-4 :is(.topbar, .demo-navigation) { opacity:1; transition:opacity .45s var(--tv-ease); }
+body.tv-reveal.tv-rv-4 .hud { opacity:1; transform:none; transition:opacity .45s var(--tv-ease), transform .45s var(--tv-ease); }
+body.tv-reveal.tv-rv-4 .tray { opacity:1; transform:none; transition:opacity .45s var(--tv-ease) .14s, transform .45s var(--tv-ease) .14s; }
+body.tv-reveal.tv-rv-4 .journal { opacity:1; transform:none; transition:opacity .45s var(--tv-ease) .28s, transform .45s var(--tv-ease) .28s; }
+body.tv-reveal::before { content:""; position:fixed; inset:0; z-index:899; background:#ECE9E3; opacity:0; pointer-events:none; }  /* the threshold's wall colour (was near-black until v12) */
 body.tv-reveal.tv-rv-1::before { opacity:1; transition:opacity .3s var(--tv-ease); }
 body.tv-reveal.tv-rv-3::before { opacity:0; transition:opacity .7s var(--tv-ease); }
 /* From the door: the scene starts cut to the doorway (no transition), over the still-visible stage. */
@@ -275,6 +277,42 @@ body[data-universe][data-sheet] .tray.tv-filing { border-color:#C2B8A6; box-shad
 /* After the Universe letter the GUI hides the input area at once; the sheet still finishes its way to the Record. */
 body[data-universe][data-sheet] .tray.tv-filing[hidden] { display:flex!important; }
 body.tv-filing-now #idol img.tv-monster { opacity:0!important; animation:none!important; }
+
+/* END stands out (2026-11-29, user: the end-turn key is easy to miss). It is the one key that moves the game on, so it
+ * is the largest and darkest, with an arrow, at the far end of the key row; RESET and LEAVE stay plain beside it. Its
+ * word is unchanged (END, the command the game names). Still: no motion, no hint about when to press it. */
+body[data-universe] #commands { display:contents; }
+body[data-universe] .console > .tv-button, body[data-universe] #commands > .tv-button:not(.tv-end) { order:1; }
+body[data-universe] .console > .raw-form { order:2; }
+body[data-universe] #commands > .tv-end { order:3; margin-left:auto; }
+body[data-universe] .tv-end { display:inline-flex; align-items:center; justify-content:center; gap:12px; min-width:148px; min-height:50px!important;
+  padding:0 24px!important; font-size:13px!important; letter-spacing:.28em!important; border-radius:3px!important;
+  box-shadow:0 8px 18px -10px rgba(0,0,0,.45); }
+body[data-universe] .tv-end::after { content:"\2192"; letter-spacing:0; font-size:17px; font-weight:500; transition:transform .2s var(--tv-ease); }
+body[data-universe] .tv-end:hover:not(:disabled)::after, body[data-universe] .tv-end:focus-visible::after { transform:translateX(3px); }
+body[data-universe] .tv-end:disabled { box-shadow:none; }
+/* Expand the Record (phones only; the button is hidden on wider screens). */
+body[data-universe] .tv-record-size { display:none; }
+
+/* Room to write and to read (2026-11-29, players: the working note and the Record are too small). On wide screens
+ * the working note stands beside the hand as a tall box (it allows 200 tokens, about ten lines), the Record column is
+ * wider and its type a size larger; the painting keeps (and gains) height because the note no longer sits under it. */
+@media (min-width:1180px) {
+  body[data-universe] .workspace { grid-template-columns:minmax(0,1fr) clamp(380px,30vw,500px); }
+  body[data-universe] .tv-record pre, body[data-universe] .transcript-item pre { font-size:14px; line-height:1.65; }
+  body[data-universe] .tv-scene { height:clamp(240px, calc(100dvh - 512px), 600px); }
+  body[data-universe] #actionInput:has(#workNoteBox:not([hidden])) { display:grid; grid-template-columns:minmax(0,1fr) clamp(280px,38%,460px);
+    grid-template-rows:auto auto minmax(0,1fr); column-gap:24px; row-gap:8px; align-items:start; }
+  body[data-universe] #actionInput:has(#workNoteBox:not([hidden])) > #choices { grid-column:1; grid-row:1; }
+  body[data-universe] #actionInput:has(#workNoteBox:not([hidden])) > .console { grid-column:1; grid-row:2; }
+  body[data-universe] #actionInput > .work-note:not([hidden]) { grid-column:2; grid-row:1 / span 3; align-self:stretch; margin-top:2px; min-height:0; }
+  body[data-universe] #actionInput > .work-note .note-input { flex:1 1 auto; height:auto; min-height:150px; font-size:15px!important; line-height:1.6!important; }
+}
+/* Between 701 and 1179 px the note stays under the hand but keeps at least four lines. */
+@media (min-width:701px) and (max-width:1179px) {
+  body[data-universe] .tv-scene { height:clamp(220px, calc(100dvh - 640px), 600px); }
+  body[data-universe] .work-note .note-input { min-height:104px; }
+}
 
 /* Phones, portrait (2026-11-28, user: optimise display and controls on phones). The white skin's two
  * columns (Record 330 px on the right) are kept from 701 px up. Below that the page is one screen tall and
@@ -331,7 +369,9 @@ body.tv-filing-now #idol img.tv-monster { opacity:0!important; animation:none!im
   body[data-universe] .console { flex-wrap:wrap; gap:8px; }
   body[data-universe] .commands { gap:6px; flex-wrap:nowrap; }
   body[data-universe] .commands .tv-button { min-width:0; padding:10px 12px; min-height:42px; letter-spacing:.16em; touch-action:manipulation; }
-  body[data-universe] .tv-end { min-width:70px; }
+  body[data-universe] .tv-end { min-width:96px; min-height:46px!important; padding:0 14px!important; gap:8px; letter-spacing:.2em!important; }
+  body[data-universe] .tv-record-size { display:inline-flex; margin-left:auto; margin-right:8px; }
+  body[data-universe][data-record-full] .tv-scene { height:0!important; margin-top:0; }
   body[data-universe] .raw-form { flex:1 1 72px; min-width:72px; min-height:42px; }
   body[data-universe] .raw-form:not(:focus-within) #rawSubmit { display:none; }
   body[data-universe] .raw-form:focus-within { flex-basis:100%; }
@@ -339,7 +379,7 @@ body.tv-filing-now #idol img.tv-monster { opacity:0!important; animation:none!im
   body[data-universe] .work-note { flex:none; flex-direction:row; align-items:center; margin-top:0; gap:10px; }
   body[data-universe] .work-note .field-label { flex:0 0 62px; margin-bottom:0; font-size:9.5px; line-height:1.5; letter-spacing:.2em; }
   body[data-universe] .work-note .note-input { flex:1 1 auto; height:42px; min-height:42px; padding:9px 12px; transition:height .2s var(--tv-ease); }
-  body[data-universe] .work-note .note-input:focus { height:min(150px,22dvh); }
+  body[data-universe] .work-note .note-input:focus { height:min(240px,34dvh); }
   /* iOS zooms into any field under 16 px when it takes focus. */
   body[data-universe] .note-input, body[data-universe] #rawInput { font-size:16px!important; }
   body[data-universe] .waiting { height:44px; }
@@ -368,6 +408,7 @@ body.tv-filing-now #idol img.tv-monster { opacity:0!important; animation:none!im
   body[data-universe] .workspace { flex:none; }
   body[data-universe] .tv-scene { height:clamp(110px,26dvh,160px); }
   body[data-universe] .journal { flex:none; height:max(230px,52dvh); }
+  body[data-universe][data-record-full] .journal { height:max(300px,78dvh); }
   body[data-universe] .tray { position:sticky; bottom:0; z-index:6; background:#FFFFFF; }
 }
 /* Phones held sideways (wide but short): two columns as on a wide screen; the stage column scrolls with the
