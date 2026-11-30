@@ -425,3 +425,224 @@ body[data-universe] .tv-record-size { display:none; }
   body[data-universe] .tv-card:active:not(:disabled) { transform:scale(.97); }
   body[data-universe] .tv-button, body[data-universe] .tv-card { touch-action:manipulation; }
 }
+
+/* The opponent as an actor (2026-11-29; actor.js). Boxes, from the outside in: posture (wound stage) → idle loop →
+ * one-off actions → the figure with its aura behind, its scratches and its hit flash on top (both cut to the figure's
+ * own outline with a mask of the same picture). */
+body[data-universe] .tv-actor { position:relative; width:100%; height:100%; }
+body[data-universe] .tv-actor-pose, body[data-universe] .tv-actor-idle, body[data-universe] .tv-actor-act { position:absolute; inset:0; transform-origin:50% 100%; }
+body[data-universe] .tv-actor-pose { transition:transform .8s var(--tv-ease), filter .8s var(--tv-ease); }
+body[data-universe] .tv-actor img.tv-monster { position:absolute; inset:0; }
+body[data-universe] .tv-actor-wounds, body[data-universe] .tv-actor-flash { position:absolute; inset:0; pointer-events:none;
+  -webkit-mask:var(--tv-actor-src) center bottom / contain no-repeat; mask:var(--tv-actor-src) center bottom / contain no-repeat; }
+body[data-universe] .tv-actor-flash { background:#FFF6EE; opacity:0; }   /* no blend modes on the actor: inside the 3D stage they render as a box */
+body[data-universe] .tv-actor-wounds { opacity:0; transition:opacity .8s var(--tv-ease);
+  background:none center / 100% 100% no-repeat; }
+body[data-universe] .tv-actor-aura { position:absolute; left:18%; right:18%; top:18%; bottom:4%; border-radius:50%; opacity:0;
+  background:radial-gradient(closest-side, color-mix(in srgb,var(--tv-accent) 70%,#FFF), transparent); transition:opacity .6s var(--tv-ease); }
+body[data-universe] .tv-actor[data-charged="1"] .tv-actor-aura { opacity:.55; }
+/* Wound stages: 1 = past a third lost, 2 = past two thirds lost. */
+body[data-universe] .tv-actor[data-hurt="1"] .tv-actor-pose { transform:rotate(-1.5deg) scale(.99,.975); filter:saturate(.85) brightness(.96); }
+body[data-universe] .tv-actor[data-hurt="1"] .tv-actor-wounds { opacity:.9; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cellipse cx='45' cy='46' rx='9' ry='7' fill='%239a1c1c' opacity='.35'/%3E%3Cg fill='%236e0c0c'%3E%3Cpath d='M38.0 36.0 L44.6 43.6 L49.0 53.0 L42.7 45.6 Z'/%3E%3Cpath d='M41.6 37.1 L48.2 44.7 L52.6 54.1 L46.3 46.7 Z'/%3E%3Cpath d='M45.2 38.2 L51.8 45.8 L56.2 55.2 L49.9 47.8 Z'/%3E%3C/g%3E%3C/svg%3E"); }
+body[data-universe] .tv-actor[data-hurt="2"] .tv-actor-pose { transform:translateY(2.5%) rotate(-3.5deg) scale(1.01,.93); filter:saturate(.62) brightness(.86) sepia(.18); }
+body[data-universe] .tv-actor[data-hurt="2"] .tv-actor-wounds { opacity:1; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cellipse cx='45' cy='46' rx='9' ry='7' fill='%239a1c1c' opacity='.35'/%3E%3Cg fill='%236e0c0c'%3E%3Cpath d='M38.0 36.0 L44.6 43.6 L49.0 53.0 L42.7 45.6 Z'/%3E%3Cpath d='M41.6 37.1 L48.2 44.7 L52.6 54.1 L46.3 46.7 Z'/%3E%3Cpath d='M45.2 38.2 L51.8 45.8 L56.2 55.2 L49.9 47.8 Z'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cellipse cx='56' cy='66' rx='10' ry='7' fill='%239a1c1c' opacity='.38'/%3E%3Cg fill='%23640a0a'%3E%3Cpath d='M62.0 56.0 L59.1 63.2 L52.0 72.0 L56.2 65.1 Z'/%3E%3Cpath d='M65.4 57.0 L62.5 64.2 L55.4 73.0 L59.6 66.1 Z'/%3E%3Cpath d='M68.8 58.0 L65.9 65.2 L58.8 74.0 L63.0 67.2 Z'/%3E%3C/g%3E%3Cg fill='%23640a0a' opacity='.85'%3E%3Cpath d='M47.0 24.0 L51.4 28.5 L54.0 34.0 L49.9 29.8 Z'/%3E%3Cpath d='M50.0 24.9 L54.4 29.4 L57.0 34.9 L52.9 30.7 Z'/%3E%3C/g%3E%3C/svg%3E"); background-size:100% 100%; }
+  padding:4px 8px; background:rgba(16,16,15,.62); border-radius:3px; font:600 11px/1 var(--tv-font-mono); color:#F4F1EA; white-space:nowrap; }
+/* Effects over the scene: impacts, the red edge when the player is hurt, the fallen copy. */
+body[data-universe] .tv-fx { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; }
+  text-shadow:0 2px 0 rgba(0,0,0,.35), 0 0 12px rgba(0,0,0,.35); }
+body[data-universe] .tv-fx-impact { position:absolute; width:90px; height:90px; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(255,250,235,.95), rgba(255,210,150,.55) 45%, transparent 72%); }
+body[data-universe] .tv-fx-impact.big { width:150px; height:150px; }
+body[data-universe] .tv-fx-edge { position:absolute; inset:0; opacity:0; }
+body[data-universe] .tv-fx-edge.player { box-shadow:inset 0 0 90px 10px rgba(200,30,20,.75); background:radial-gradient(ellipse at center, transparent 55%, rgba(170,20,10,.25)); }
+body[data-universe] .tv-actor-fallen { z-index:2; }
+body.tv-filing-now #idol .tv-actor-wounds, body.tv-filing-now #idol .tv-actor-aura { opacity:0!important; }
+/* When the opponent has just fallen, the notes sheet waits until the fall has played (about 1 s), then fades in. */
+body[data-universe][data-sheet]:not([data-tv-fell]) .tray { transition:opacity .35s var(--tv-ease); }
+body[data-universe][data-sheet][data-tv-fell] .tray { opacity:0!important; pointer-events:none; transition:none; }
+
+/* 2.5D stage (prototype; stage.js). The scene box is the camera's frame: planes at different depths, each scaled to
+ * keep its size at rest, so only movement reveals the depth. */
+body[data-stage="25d"] .tv-scene { background-image:none!important; perspective:900px; perspective-origin:50% 50%; background-color:#0E1416; }
+body[data-stage="25d"] .tv-scene::before { display:none; }
+body[data-universe] .tv-stage3d, body[data-universe] .tv-cam-drift, body[data-universe] .tv-cam { position:absolute; inset:0; transform-style:preserve-3d; pointer-events:none; }
+body[data-universe] .tv-stage3d { z-index:0; }
+body[data-universe] .tv-plane { position:absolute; inset:0; transform-origin:50% 50%; }
+body[data-universe] .tv-plane-far { background:var(--tv-scene-art) center 62% / cover no-repeat; }   /* sharp, full brightness (2026-11-30: it looked grey and veiled) */
+body[data-universe] .tv-plane-ground { background:var(--tv-scene-art) center 62% / cover no-repeat;
+  -webkit-mask-image:linear-gradient(to bottom, transparent 50%, #000 74%); mask-image:linear-gradient(to bottom, transparent 50%, #000 74%); }
+body[data-universe] .tv-plane-mist { background:
+    radial-gradient(40% 18% at 20% 92%, rgba(210,232,236,.28), transparent 70%),
+    radial-gradient(36% 16% at 70% 95%, rgba(210,232,236,.24), transparent 70%),
+    linear-gradient(to top, rgba(200,225,230,.16), transparent 26%);
+  background-size:160% 100%; background-repeat:no-repeat; }   /* no blend mode: inside a 3D context it cuts a visible box */
+body[data-universe="2"] .tv-plane-mist { background:
+    radial-gradient(45% 22% at 25% 90%, rgba(235,235,232,.38), transparent 70%),
+    radial-gradient(40% 20% at 75% 92%, rgba(235,235,232,.32), transparent 70%),
+    linear-gradient(to top, rgba(235,235,232,.24), transparent 34%); background-size:160% 100%; background-repeat:no-repeat; }
+body[data-universe] .tv-plane-actor .idol { z-index:1; }
+/* No dark framing at the sides (user, 2026-11-30: black frames left and right). */
+body[data-universe] .tv-plane-near { background:none; }
+body[data-universe] .tv-plane-near i { display:none; }
+body[data-universe] .tv-mote { position:absolute; display:block; width:6px; height:6px; border-radius:50%; }
+body[data-universe] .tv-mote.firefly { background:radial-gradient(circle, #FFF6C8 0 30%, rgba(255,214,110,.9) 45%, rgba(255,200,90,0) 72%); box-shadow:0 0 12px 3px rgba(255,210,110,.45); }
+body[data-universe] .tv-mote.ash { width:4px; height:4px; background:rgba(230,230,226,.7); }
+body[data-universe] .tv-mote.ink { width:5px; height:5px; background:rgba(30,30,28,.6); border-radius:40% 60% 50% 50%; }
+body[data-universe] .tv-mote.dust { width:4px; height:4px; background:rgba(255,226,214,.75); box-shadow:0 0 6px rgba(255,200,190,.5); }
+body[data-universe] .tv-mote.spark { width:4px; height:4px; background:#FFC36A; box-shadow:0 0 8px 2px rgba(255,150,60,.6); }
+
+/* ============================== Arena (2026-11-30) ==============================
+ * Wide screens (>= 900 x 560): one full-window battle scene. The traveller stands bottom-left, the opponent upper-right;
+ * the hand fans out beside the traveller with END at the right; YOU sits over the traveller, THEM by the opponent,
+ * TURN at the top; the Record, the latest feedback and the working note live in a right-hand panel that can be pinned
+ * or folded into a tab (arena.js). The panels are the GUI's own; only their place and look change. */
+@media (min-width:900px) and (min-height:560px) {
+  body.tv-arena { --pw:0px; --dw:clamp(340px,30vw,440px); overflow:hidden; background:#0E1416; }
+  body.tv-arena[data-panel="open"] { --pw:var(--dw); }   /* the keys, the hand and THEM step aside while the Record is open */
+  body.tv-arena .shell { max-width:none; height:100dvh; padding:0; gap:0; }
+  /* Top bar and run bar float over the scene. */
+  body.tv-arena .topbar { position:fixed; z-index:40; top:0; left:0; right:0; height:52px; padding:0 22px; border:0;
+    background:linear-gradient(to bottom, rgba(8,12,12,.55), rgba(8,12,12,0)); }
+  body.tv-arena .wordmark { color:#F4F1EA!important; text-shadow:0 1px 8px rgba(0,0,0,.4); }
+  body.tv-arena .lamp { color:#F4F1EA; }
+  body.tv-arena .topbar .tv-button { background:rgba(255,255,255,.12); color:#F4F1EA; border-color:rgba(255,255,255,.28)!important; backdrop-filter:blur(6px); }
+  body.tv-arena .topbar .tv-button:hover:not(:disabled) { background:rgba(255,255,255,.22); color:#FFF; border-color:#FFF!important; }
+  body.tv-arena .demo-navigation { position:fixed; z-index:40; top:50px; left:22px; right:auto; min-height:0; border:0; background:transparent; color:rgba(244,241,234,.72); text-shadow:0 1px 6px rgba(0,0,0,.5); }
+  body.tv-arena .demo-navigation button { background:rgba(255,255,255,.12); color:#F4F1EA; border-color:rgba(255,255,255,.28); }
+  body.tv-arena .demo-details { position:fixed; z-index:40; top:80px; left:22px; padding:8px 12px; background:rgba(255,255,255,.92); border-radius:3px; }
+  body.tv-arena .notice { position:fixed; z-index:45; top:60px; left:50%; transform:translateX(-50%); max-width:560px; }
+  /* The scene fills the window. */
+  body.tv-arena .workspace { position:fixed; inset:0; display:block!important; }
+  body.tv-arena .stage { display:contents; }
+  body.tv-arena .tv-scene { position:fixed!important; inset:0 var(--pw) 0 0; transition:right .4s var(--tv-ease); height:auto!important; min-height:0; margin:0; border-radius:0; box-shadow:none; z-index:0; }
+  body.tv-arena .tv-scene::after { box-shadow:none; background:linear-gradient(180deg, rgba(0,0,0,.16), rgba(0,0,0,0) 16%, rgba(0,0,0,0) 70%, rgba(0,0,0,.28)); }   /* top and bottom only: no dark sides */
+  body.tv-arena .tv-caption { top:84px; left:22px; }
+  body.tv-arena .tv-trail { left:22px; bottom:auto; top:118px; width:220px; }
+  /* The opponent: upper right of the open part of the window. */
+  body.tv-arena .idol, body.tv-arena .tv-scene .idol:not(.training-post) { left:70%; bottom:28%; height:48%; width:clamp(200px,24vw,480px); transition:left .4s var(--tv-ease); }
+  body.tv-arena .idol.training-post { left:70%; bottom:32%; height:40%; width:clamp(90px,8vw,150px); }
+  /* The traveller: bottom left, nearest the camera, seen from a little behind. */
+  body.tv-arena .tv-hero { position:absolute; left:6%; bottom:-1%; height:46%; aspect-ratio:197/290; z-index:2; pointer-events:none; }
+  body.tv-arena .tv-hero-act { position:absolute; inset:0; transform-origin:50% 100%; }
+  body.tv-arena .tv-hero img { width:100%; height:100%; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 18px 24px rgba(0,0,0,.45)); }
+  /* Values: YOU over the traveller, THEM by the opponent, TURN at the top. */
+  body.tv-arena #hud { display:contents!important; }
+  body.tv-arena .hud-side, body.tv-arena .hud-turn { position:fixed; z-index:12; background:rgba(14,18,18,.62)!important; color:#F4F1EA; backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.14)!important; border-radius:4px!important; box-shadow:0 12px 28px -14px rgba(0,0,0,.6); min-height:0!important; }
+  body.tv-arena .hud-you { left:22px; bottom:calc(46% + 10px); min-width:230px; padding:12px 16px!important; transform:skewX(-6deg); }
+  body.tv-arena .hud-them { left:auto; right:calc(var(--pw) + 4%); top:96px; min-width:240px; padding:12px 16px!important; transform:skewX(-6deg); transition:right .4s var(--tv-ease); }
+  body.tv-arena .hud-you > *, body.tv-arena .hud-them > * { transform:skewX(6deg); }
+  body.tv-arena .hud-turn { left:calc((100% - var(--pw)) / 2); top:14px; transform:translateX(-50%); padding:6px 18px!important; border-left:1px solid rgba(255,255,255,.14)!important; border-right:1px solid rgba(255,255,255,.14)!important; z-index:41; }
+  body.tv-arena .hud-tag { color:rgba(244,241,234,.7); }
+  body.tv-arena .hud-name { color:#FFF!important; font-size:20px!important; }
+  body.tv-arena .slot, body.tv-arena .hud .tv-value, body.tv-arena .hud-side .tv-value { color:#FFF; font-size:19px; }
+  body.tv-arena .slots.transient .slot { color:#FFD27A; }
+  body.tv-arena .hud-turn-n { color:#FFF!important; font-size:30px!important; }
+  body.tv-arena .hud-turn-left { color:rgba(244,241,234,.7); }
+  /* The hand fans out beside the traveller; END at the far right of the open area. */
+  body.tv-arena:not([data-sheet]) .tray, body.tv-arena #actionInput { display:contents!important; }
+  body.tv-arena #choices, body.tv-arena #choices:empty { position:fixed; z-index:14; left:clamp(260px,24%,380px); right:calc(var(--pw) + 300px); bottom:30px; height:auto!important; min-height:0!important;
+    display:flex!important; gap:0; padding:0; overflow:visible; align-items:flex-end; }
+  body.tv-arena #choices:empty { display:none!important; }
+  body.tv-arena #choices > .tv-card { flex:0 1 116px; min-width:78px; min-height:156px; margin-left:-14px; transform:translateY(var(--fan-y,0)) rotate(var(--fan-r,0deg)); transform-origin:50% 120%;
+    z-index:var(--fan-z,0); box-shadow:inset 0 0 0 4px #FFFEFB, inset 0 0 0 5px color-mix(in srgb,var(--tv-accent) 16%,#ECE9E2), 0 18px 30px -14px rgba(0,0,0,.6);
+    transition:transform .2s var(--tv-ease), box-shadow .2s var(--tv-ease); }
+  body.tv-arena #choices > .tv-card:first-child { margin-left:0; }
+  body.tv-arena #choices > .tv-card:hover:not(:disabled), body.tv-arena #choices > .tv-card:focus-visible:not(:disabled) {
+    transform:translateY(calc(var(--fan-y,0px) - 26px)) rotate(0deg) scale(1.06); z-index:20; }
+  body.tv-arena .card-art { width:52px; height:52px; }
+  body.tv-arena .card-name { font-size:16px; }
+  body.tv-arena .console { position:fixed; z-index:14; right:calc(var(--pw) + 28px); bottom:30px; width:240px; transition:right .4s var(--tv-ease); display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+  body.tv-arena .tv-end { min-width:190px; min-height:64px!important; font-size:15px!important; letter-spacing:.32em!important; box-shadow:0 16px 30px -12px rgba(0,0,0,.7)!important;
+    background:#111!important; border:1px solid rgba(255,255,255,.25)!important; }
+  body.tv-arena .console > .tv-button:not(.tv-end), body.tv-arena #commands > .tv-button:not(.tv-end) { background:rgba(255,255,255,.88); }
+  body.tv-arena .raw-form { flex:none; width:auto; min-width:0; background:rgba(255,255,255,.88)!important; border-radius:3px!important; border:0!important; padding:2px 6px; order:4; }
+  body.tv-arena #commands { display:flex!important; flex-wrap:wrap; gap:8px; align-items:center; }
+  body.tv-arena #commands > .tv-button:not(.tv-end) { flex:1 1 0; min-height:34px!important; padding:6px 10px!important; font-size:11px!important; }
+  body.tv-arena #commands > .tv-end { flex:1 0 100%; margin-left:0; }
+  body.tv-arena .waiting { position:fixed; z-index:14; right:calc(var(--pw) + 28px); bottom:110px; color:#F4F1EA; }
+  /* The right-hand panel: feedback and Record above, the working note at the bottom. */
+  /* No transform or backdrop-filter on the drawer: either would trap the floating feedback (a fixed child) inside it. */
+  body.tv-arena .journal { position:fixed; z-index:42; top:52px; right:0; bottom:0; width:var(--dw); margin:0; border:0; border-left:1px solid rgba(0,0,0,.08);
+    background:rgba(250,249,246,.985); box-shadow:-24px 0 48px -24px rgba(0,0,0,.5); padding-bottom:0; transition:right .4s var(--tv-ease), visibility 0s; }
+  body.tv-arena { --fb-h:clamp(70px,13vh,150px); }
+  /* The working note opens from NOTE, as a small sheet just above the keys (2026-11-30). */
+  body.tv-arena .work-note { position:fixed; z-index:23; left:auto; right:calc(var(--pw) + 28px); top:auto; bottom:236px; width:min(340px,30vw); height:210px; margin:0;
+    padding:12px 14px 14px; display:none!important; flex-direction:column; gap:6px; background:#FBF8F1; border:1px solid #E4DED2;
+    border-radius:4px; box-shadow:0 18px 40px -18px rgba(0,0,0,.65); }
+  body.tv-arena[data-note="open"] .work-note:not([hidden]) { display:flex!important; animation:tv-rise .25s var(--tv-ease) both; }
+  body.tv-arena .work-note .field-label { margin:0; font-size:9.5px!important; }
+  body.tv-arena .work-note[hidden] { display:none!important; }
+  body.tv-arena .work-note .note-input { flex:1 1 auto; height:auto!important; min-height:0!important; resize:none; font-size:15px!important; }
+  body.tv-arena[data-panel="closed"] .journal { right:calc(-1 * var(--dw) - 60px); visibility:hidden; transition:right .4s var(--tv-ease), visibility 0s .4s; }
+  /* Folded: the latest feedback floats at the upper left, over the open sky of the scene. */
+  body.tv-arena[data-panel="closed"] .dialogue.tv-feedback { visibility:visible; position:fixed; z-index:20; left:22px; top:116px; width:min(420px,32vw); max-height:var(--fb-h);
+    padding:12px 16px; background:rgba(14,18,18,.66); color:#F4F1EA; border:1px solid rgba(255,255,255,.14); border-radius:4px; box-shadow:0 12px 28px -14px rgba(0,0,0,.6); font-size:13.5px; }
+  body.tv-arena .tv-record-btn { position:relative; }
+  body.tv-arena .tv-record-btn[aria-expanded="true"] { background:rgba(255,255,255,.9)!important; color:#111!important; }
+  body.tv-arena .tv-record-btn.tv-has-new::after { content:""; position:absolute; top:5px; right:5px; width:7px; height:7px; border-radius:50%; background:#FFC36A; box-shadow:0 0 6px #FFC36A; }
+  body:not(.tv-arena) .tv-record-btn { display:none!important; }
+  body.tv-arena .tv-panel-fold { margin-left:8px; font-size:18px!important; letter-spacing:0!important; padding:4px 12px!important; }
+  body.tv-arena .tv-panel-tab { display:none!important; position:fixed; z-index:35; right:0; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; gap:8px;
+    padding:14px 10px; background:rgba(250,249,246,.95); border:1px solid var(--tv-rule); border-right:0; border-radius:4px 0 0 4px; cursor:pointer;
+    font:600 11px/1 var(--tv-font-body); letter-spacing:.2em; text-transform:uppercase; color:var(--tv-ink); writing-mode:vertical-rl; box-shadow:0 10px 24px -14px rgba(0,0,0,.5); }
+  body.tv-arena .tv-panel-tab span { writing-mode:horizontal-tb; font-size:18px; }
+  body.tv-arena .tv-panel-tab[hidden] { display:none; }
+  /* Between Encounters the notes sheet sits in the middle of the open area. */
+  body.tv-arena[data-sheet] .tray { position:fixed!important; z-index:25; inset:0 var(--pw) 0 0; margin:auto; height:fit-content; max-height:86%;
+    width:min(640px, calc(92vw - var(--pw))); }
+  body.tv-arena .dialogue.tv-feedback { max-height:min(220px,26vh); }
+  /* The first-Encounter reveal animates panels with transforms; in the arena they hold still and only fade. */
+  body.tv-arena.tv-reveal :is(.hud, .tray, .journal) { transform:none; }
+}
+body:not(.tv-arena) .tv-panel-fold, body:not(.tv-arena) .tv-panel-tab, body:not(.tv-arena) .tv-hero { display:none!important; }
+/* No flicker on a move (2026-11-30, user: the screen flashes and a white box shows after every card). The contact shadow under
+ * the opponent loses its blend mode on the 3D stage (it rendered as a box); in the arena a changed value glows in its
+ * text instead of a pale box; the floating feedback stays up while the engine answers instead of blinking off. */
+body[data-stage="25d"] .idol:not(.training-post)::before { mix-blend-mode:normal; background:radial-gradient(closest-side, rgba(0,0,0,.42), rgba(0,0,0,.14) 60%, rgba(0,0,0,0)); }
+@keyframes tv-glow { 0% { color:#FFD27A; text-shadow:0 0 12px rgba(255,210,122,.9); } 100% { text-shadow:0 0 0 rgba(255,210,122,0); } }
+body.tv-arena .tv-changed { animation:tv-glow 1.1s var(--tv-ease) 1; background:none!important; box-shadow:none!important; }
+body.tv-arena[data-panel="closed"] .dialogue.tv-feedback[hidden]:not(:empty) { display:block!important; }
+/* Drawn wound stages replace the painted-on scratches, the slump and the dimming (2026-11-30). */
+body[data-universe] .tv-actor[data-staged] .tv-actor-wounds { display:none; }
+body[data-universe] .tv-actor[data-staged] .tv-actor-pose { transform:none!important; filter:none!important; }
+/* Wide figures (four-legged beasts) get a wider box than tall ones; the height and the ground line stay. */
+body[data-universe] .idol:has(.tv-actor[data-shape="wide"]) { width:clamp(220px,52%,620px)!important; }
+body.tv-arena .idol:has(.tv-actor[data-shape="wide"]) { width:clamp(300px,40vw,720px)!important; }
+body.tv-arena .console > .tv-note-btn { order:-1!important; align-self:flex-end; position:relative; min-height:32px!important; padding:6px 16px!important; font-size:11px!important;
+  background:rgba(251,248,241,.92)!important; color:#161616!important; }
+body.tv-arena[data-note="open"] .tv-note-btn { background:#161616!important; color:#FFF!important; }
+body.tv-arena .tv-note-btn.tv-has-new::after { content:""; position:absolute; top:5px; right:5px; width:7px; height:7px; border-radius:50%; background:#C9922E; }
+body:not(.tv-arena) .tv-note-btn { display:none!important; }
+/* Never show the white page behind the scene. */
+html:has(body.tv-arena) { background:#0E1416; }
+/* No mist veil: without a blend mode it greyed the lower half of the picture (2026-11-30). */
+body[data-universe] .tv-plane-mist { display:none; }
+/* No Episode tint over the picture in the arena: each place is painted with its own light (2026-11-30). */
+body.tv-arena .tv-light { display:none; }
+/* The place just left, fading over the new one (passOn in skin-adapter.js). */
+body[data-universe] .tv-pass { position:absolute; inset:0; z-index:0; pointer-events:none; background:center 62% / cover no-repeat; }
+body[data-universe] .tv-pass:not(.tv-plane) { transform-origin:50% 55%; }
+/* Drawn opponents stand out from the painting (2026-11-30, user: the mantis melts into the ferns). Only the figure
+ * changes: a thin light rim, a soft dark halo, a slightly crisper figure, and a faint dark pool right behind it. No blend
+ * modes (inside the 3D stage they render as boxes). */
+body[data-universe] .tv-actor[data-staged] img.tv-monster { filter:brightness(1.05) contrast(1.08) saturate(1.1)
+  drop-shadow(0 0 1.5px rgba(255,248,230,.75)) drop-shadow(0 0 12px rgba(0,0,0,.55)) drop-shadow(0 12px 26px rgba(0,0,0,.45))!important; }
+body[data-universe] .tv-actor[data-staged]::before { content:""; position:absolute; left:-12%; right:-12%; top:6%; bottom:-6%; z-index:-1; pointer-events:none;
+  border-radius:50%; background:radial-gradient(closest-side, rgba(6,12,10,.42), rgba(6,12,10,.2) 55%, rgba(6,12,10,0)); }
+/* Very long figures (about 2:1, e.g. a stream creature) get a wider box still. */
+body[data-universe] .idol:has(.tv-actor[data-shape="long"]) { width:clamp(260px,62%,760px)!important; }
+body.tv-arena .idol:has(.tv-actor[data-shape="long"]) { width:clamp(360px,50vw,880px)!important; }
+/* The two parts of the Record, named (2026-11-30): the latest feedback on a warm tint, the full record below with its
+ * own heading that stays at the top while it scrolls. */
+body[data-universe] .dialogue.tv-feedback[data-label]::before, body[data-universe] .tv-record[data-label]::before {
+  content:attr(data-label); display:block; font:600 10.5px/1 var(--tv-font-body); letter-spacing:.2em; text-transform:uppercase; color:var(--tv-sub); }
+body[data-universe] .dialogue.tv-feedback { background:#F6F1E6!important; border-bottom:1px solid #E4DCCB!important; }
+body[data-universe] .dialogue.tv-feedback[data-label]::before { margin:0 0 8px; color:#8A6F3E; }
+body[data-universe] .tv-record[data-label]::before { position:sticky; top:-14px; z-index:1; margin:-14px -22px 10px; padding:12px 22px 10px;
+  background:var(--tv-soft); border-bottom:1px solid var(--tv-rule-soft); }
+body.tv-arena[data-panel="closed"] .dialogue.tv-feedback { background:rgba(14,18,18,.66)!important; border-bottom:1px solid rgba(255,255,255,.14)!important; }
+body.tv-arena[data-panel="closed"] .dialogue.tv-feedback[data-label]::before { color:#E8C987; }
+@media (max-width:700px) { body[data-universe] .tv-record[data-label]::before { top:-8px; margin:-8px -12px 8px; padding:8px 12px; } }
+/* The camp's practice post, at a size that reads in the full-window scene. */
+body.tv-arena .idol.training-post { bottom:28%!important; height:46%!important; width:clamp(150px,13vw,260px)!important; }

@@ -17,9 +17,11 @@ The game runs the study's own map pack `engine/data/pack_v3c1_v7hard4.json` and 
   bar (`demo.html`, `demo.css`), one painting and one opponent per Universe (`art/`), and the
   research display-term table (`display-terms.json`).
 - `engine/`, `src/`, `vendor/`: the original Python engine running in the browser (Pyodide).
-- Interface version marker: `transverse-white-v13` (shown under SHOW, written into exports).
+- Interface version marker: `transverse-white-v15` (shown under SHOW, written into exports).
 - `ui/guide.js`: the guide to the page (what each panel is and how to use it; no game rules). Opens once per
   browser when the game first waits for a move; GUIDE in the top bar opens it again.
+- `ui/actor.js`: the opponent's motion, read from the Record (idle, hurt, attack, states, wound stages, fall).
+  Since 2026-11-29 the site is a game visualization, not a human data channel.
 
 ## Local preview
 
@@ -43,3 +45,7 @@ Open http://127.0.0.1:8000/. The game is at `/play/`.
   `?lang=zh|en` (remembered in the browser; switch on the start page or under SHOW). Chinese covers the frame
   around the game; prompts, the Record, card names and commands stay English as in the research version.
   Each save records `lang`.
+- Art per place: `ui/art/scenes/u<U>-ep<E>-en<K>.webp` and `u<U>-camp.webp` (1536x1024), `ui/art/opponents/u<U>-ep<E>-en<K>-<1|2|3>.webp`
+  (unhurt / wounded / critical). Missing files fall back to the Universe's painting and figure. Prompts and the plan are in
+  `docs/` (scene_plan.md, scene_prompts_*, opponent_prompts_*); `tools/cut_sheet.py` cuts a three-stage sheet on white.
+- `ui/arena.js` (wide-screen battle layout), `ui/stage.js` (2.5D scene planes).

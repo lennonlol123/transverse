@@ -1,5 +1,5 @@
 /* Only opaque cosmetic coordinates and already-public labels enter this module.
- * Interface version: transverse-white-v13 (v2 = v1 + change-only motion, input held in place while computing;
+ * Interface version: transverse-white-v15 (v2 = v1 + change-only motion, input held in place while computing;
  * v3 = v2 + fixed panel heights, centred opponent, darker secondary text #716E68, Space Grotesk for buttons and labels;
  * v4 = v3 + a letterboxed reveal on the first Encounter of each Universe, input inert until the panels return;
  * v5 = v4 + between Encounters the prompt sits above the note field (same words), the opponent leaves, note field focused;
@@ -23,7 +23,16 @@
  * v13 = v12 + a guide to the page (guide.js: what each panel is and how to use it, once per browser and under GUIDE);
  *      from 1180 px the working note stands beside the hand as a tall box and the Record is wider (380–500 px, 14 px
  *      type); the door opens onto the threshold's light wall colour instead of near-black, and the panels rise in order;
- *      END is the largest, darkest key, with an arrow, at the far end of the key row; phones can expand the Record).
+ *      END is the largest, darkest key, with an arrow, at the far end of the key row; phones can expand the Record;
+ * v14 = v13 + the opponent is an actor (actor.js; the site is a game visualization since 2026-11-29): an idle loop per
+ *      Universe, a flinch and flash when hurt, a lunge when it hurts the player, a glow for its states, three wound
+ *      stages (posture, colour, claw marks) and a fall at 0; no health bar, the status bar unchanged;
+ * v15 = v14 + wide screens become an arena: a full-window scene (2.5D planes, still), the traveller bottom-left, the
+ *      opponent upper-right, the hand fanned beside the traveller, YOU / THEM by each side, the Record as a drawer
+ *      (folded by default, two labelled parts), the working note behind NOTE; one painting per place
+ *      (u<U>-ep<E>-en<K>, camp u<U>-camp) and one drawn opponent per place with three drawn wound stages; a
+ *      transition between places; the guide once per playthrough in the camp; no screen shake or camera moves;
+ *      the threshold framed from further back, the walk to the door showing the loading).
  * - Each Universe has one painting and one opponent figure. The same figure stands in
  *   every Encounter of that Universe, so appearance can never covary with a mechanism.
  * - Each card shows an abstract sign. Signs are bound to card NAMES (never to what a
@@ -56,7 +65,7 @@
   }
   // Trail mark: one per Encounter already played in this Episode. Neutral, the same everywhere.
   const MARK = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="#FFFFFF" fill-opacity=".92" stroke="#161616" stroke-width="3"/></svg>');
-  const INTERFACE = 'transverse-white-v13';
+  const INTERFACE = 'transverse-white-v15';
   let context = {universe:1, episode:1, encounter:0};
   const classes = [
     ['.bevel,.hud,.tray,.hud-side,.hud-turn', 'tv-panel'],
@@ -128,6 +137,20 @@
   }
 
   function world() { return worlds.find(w => w.universe === context.universe) || worlds[0]; }
+  // One scene per place (2026-11-30, user: 5 Universes x 4 Episodes x 8 Encounters, each a different place along a route).
+  // A place whose painting exists (listed at build time) gets it; otherwise, and in the camp, the Universe's painting.
+  const SCENES = new Set(__TV_SCENES__);
+  const preloaded = new Set();
+  function sceneUrl() {
+    const {universe: u, episode: e, encounter: k, part} = context;
+    if (part === 'camp' || !k) { const camp = `art/scenes/u${u}-camp.webp`; return SCENES.has(camp) ? camp : world().scene; }
+    const f = `art/scenes/u${u}-ep${e}-en${k}.webp`;
+    if (!preloaded.has(`${u}|${e}`)) {                   // the rest of this Episode's route, ahead of time
+      preloaded.add(`${u}|${e}`);
+      for (let i = 1; i <= 8; i++) { const g = `art/scenes/u${u}-ep${e}-en${i}.webp`; if (SCENES.has(g)) { const im = new Image(); im.decoding = 'async'; im.src = g; } }
+    }
+    return SCENES.has(f) ? f : world().scene;
+  }
   function placeRunBar() {
     const bar = document.querySelector('.demo-navigation');
     const top = document.querySelector('.shell > .topbar');
@@ -174,8 +197,12 @@
     focusNote(phase);
     const viewport = document.getElementById('viewport');
     if (viewport) {
-      const value = 'url("' + world().scene + '")';
-      if (viewport.style.backgroundImage !== value) { viewport.style.backgroundImage = value; viewport.style.setProperty('--tv-scene-art', value); }
+      const value = 'url("' + sceneUrl() + '")';
+      if (viewport.style.backgroundImage !== value) {
+        const before = viewport.style.backgroundImage;
+        viewport.style.backgroundImage = value; viewport.style.setProperty('--tv-scene-art', value);
+        if (before && !revealing) passOn(viewport, before);
+      }
     }
     story(viewport);
     const host = document.getElementById('idol');
@@ -190,15 +217,36 @@
     motion();
     if (window.TVi18n) TVi18n.chrome();
   }
+  // The opponent is an actor (2026-11-29, user: the site is now a game visualization; the opponent should move and
+  // show its wounds): nested boxes around the figure, so a posture (wounds), an idle loop and one-off actions can each
+  // move it without undoing the others. actor.js drives them from the Record. The same element is kept per Universe:
+  // the GUI re-inserts the figure on every step, and script animations survive that.
+  // One opponent per place (2026-11-30, user: 32 different opponents per Universe), each drawn in three wound stages
+  // (art/opponents/u<U>-ep<E>-en<K>-<1|2|3>.webp, listed at build time). A place without its own figure keeps the
+  // Universe's figure; a stage not drawn yet falls back to the unhurt one. actor.js swaps the stages by health.
+  const OPPONENTS = new Set(__TV_OPPONENTS__);
+  function opponentSet() {
+    const {universe: u, episode: e, encounter: k} = context;
+    const base = `art/opponents/u${u}-ep${e}-en${k}-`;
+    if (!k || !OPPONENTS.has(base + '1.webp')) return {key: String(u), stages: [world().opponent]};
+    const stages = [1, 2, 3].map(i => OPPONENTS.has(`${base}${i}.webp`) ? `${base}${i}.webp` : `${base}1.webp`);
+    return {key: `${u}|${e}|${k}`, stages, own: true};
+  }
   const opponents = {};
   function opponentImage() {
-    const u = String(context.universe);
-    if (!opponents[u]) {
-      const image = document.createElement('img'); image.className = 'tv-monster';
-      image.src = world().opponent; image.alt = ''; image.setAttribute('aria-hidden', 'true'); image.decoding = 'sync';
-      image.dataset.universe = u; opponents[u] = image;
+    const set = opponentSet(), u = String(context.universe);
+    if (!opponents[set.key]) {
+      const src = set.stages[0];
+      const actor = document.createElement('div'); actor.className = 'tv-actor'; actor.dataset.universe = u; actor.dataset.hurt = '0';
+      if (set.own) { actor.dataset.staged = '1'; set.stages.forEach((f, i) => { actor.dataset['stage' + (i + 1)] = f; if (i) { const im = new Image(); im.src = f; } }); }
+      actor.style.setProperty('--tv-actor-src', `url("${src}")`);
+      actor.innerHTML = '<div class="tv-actor-pose"><div class="tv-actor-idle"><div class="tv-actor-act">'
+        + '<div class="tv-actor-aura"></div><img class="tv-monster" alt="" aria-hidden="true" decoding="sync">'
+        + '<div class="tv-actor-wounds"></div><div class="tv-actor-flash"></div></div></div></div>';
+      const image = actor.querySelector('img'); image.src = src; image.dataset.universe = u;
+      opponents[set.key] = actor;
     }
-    return opponents[u];
+    return opponents[set.key];
   }
 
   // While the engine computes the next state (a few hundred ms in the browser) the GUI swaps the
@@ -215,6 +263,25 @@
       held.classList.remove('tv-hold'); held.inert = false; held = null; waiting.classList.remove('tv-hold-wait');
     }
     if (!action.hidden) lastShown = action; else if (!note.hidden) lastShown = note;
+  }
+  // Moving on to the next place (2026-11-30, user: a transition between Encounters). The place just left stays on top,
+  // grows a little as if walked into, and fades; the new place is already beneath it; the traveller steps in from the
+  // left. Only ever scaled up, so no edge shows. About 1.2 s; none under reduced motion.
+  function passOn(viewport, oldArt) {
+    if (REDUCED()) return;
+    const ground = viewport.querySelector('.tv-plane-ground');
+    const veil = document.createElement('div');
+    veil.className = 'tv-pass'; veil.setAttribute('aria-hidden', 'true');
+    veil.style.backgroundImage = oldArt;
+    if (ground) { veil.classList.add('tv-plane'); veil.style.transform = ground.style.transform; ground.after(veil); }
+    else viewport.prepend(veil);
+    const base = veil.style.transform || '';
+    veil.animate([{opacity: 1, transform: `${base} scale(1)`}, {opacity: 1, transform: `${base} scale(1.03)`, offset: .25},
+      {opacity: 0, transform: `${base} scale(1.1)`}], {duration: 1200, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards'})
+      .finished.then(() => veil.remove(), () => veil.remove());
+    const hero = document.querySelector('#tvHero .tv-hero-act');
+    if (hero) hero.animate([{transform: 'translateX(-18%)', opacity: 0}, {transform: 'translateX(-6%)', opacity: 1, offset: .5}, {transform: 'none', opacity: 1}],
+      {duration: 1100, easing: 'cubic-bezier(.3,.6,.3,1)', composite: 'add'});
   }
   let lastShown = null;
 
@@ -395,7 +462,7 @@
       const a = img.getBoundingClientRect(), b = scene.getBoundingClientRect();
       if (a.width) lastFigure = {src: img.getAttribute('src'), left: a.left - b.left, top: a.top - b.top, width: a.width, height: a.height};
     }
-    if (lastPhase === 'act' && (phase === 'note' || phase === 'pick') && lastFigure && scene && !REDUCED()) {
+    if (lastPhase === 'act' && (phase === 'note' || phase === 'pick') && lastFigure && scene && !REDUCED() && !document.body.dataset.tvFell) {
       const ghost = document.createElement('img');
       ghost.src = lastFigure.src; ghost.alt = ''; ghost.className = 'tv-ghost'; ghost.setAttribute('aria-hidden', 'true');
       Object.assign(ghost.style, {left: lastFigure.left + 'px', top: lastFigure.top + 'px', width: lastFigure.width + 'px', height: lastFigure.height + 'px'});

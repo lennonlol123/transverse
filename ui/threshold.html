@@ -14,6 +14,8 @@
         <feColorMatrix type="matrix" values="0 0 0 0 .282  0 0 0 0 .263  0 0 0 0 .243  0 0 0 1 0"/><feGaussianBlur stdDeviation="2.6"/>
       </filter>
       <clipPath id="thDoorway"><rect x="1094" y="392" width="130" height="438"/></clipPath>
+      <!-- Stage light: the middle of the stage is lit, the wall and floor fall off into shade around it. -->
+      <radialGradient id="thSpot" cx="842" cy="640" r="1350" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2A2622" stop-opacity="0"/><stop offset=".42" stop-color="#2A2622" stop-opacity="0"/><stop offset="1" stop-color="#2A2622" stop-opacity=".62"/></radialGradient>
       <radialGradient id="thWash" cx="1160" cy="610" r="980" gradientUnits="userSpaceOnUse"><stop offset="0" class="th-wash-a"/><stop offset=".55" class="th-wash-m"/><stop offset="1" class="th-wash-b"/></radialGradient>
     </defs>
 
@@ -24,6 +26,7 @@
     <ellipse cx="560" cy="842" rx="300" ry="34" fill="url(#thPool)"/>
     <!-- When the door opens, the next Universe's light washes over the wall and the floor. -->
     <rect class="th-wash" x="-2000" y="-2000" width="5440" height="4830" fill="url(#thWash)"/>
+    <rect class="th-spot" x="-2000" y="-2000" width="5440" height="4830" fill="url(#thSpot)" pointer-events="none"/>
 
     <!-- The Universes already crossed: small closed doors along the wall, framed in each world's colour. -->
     <g id="thPast" class="th-past"></g>

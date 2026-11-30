@@ -217,3 +217,13 @@ html.tv-reduced *,html.tv-reduced *::before,html.tv-reduced *::after{animation:n
 .tv-guide-actions button:focus-visible{outline:2px solid #161616;outline-offset:2px}
 .tv-guide-actions button[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.tv-guide-hole,.tv-guide-dim{transition:none}.tv-guide-card.tv-guide-in{animation:none}}
+/* The stage is framed from further back and its edges fall into shade (2026-11-30): the corner text turns light. */
+.threshold .th-mark{color:#F2EFE8;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.threshold .th-sub,.threshold .th-where,.threshold .th-wait{color:#E4DFD6;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+/* The walk to the door (local-api.js walkToDoor): an extra translation on top of each state's transform. */
+.threshold .th-walker,.threshold .th-floorshadow{translate:var(--walk-x,0px) var(--walk-y,0px)}
+.threshold .th-shadow{translate:var(--walk-x,0px) var(--walk-y,0px)}
+.threshold .th-shadow image{opacity:calc(1 - var(--walk-p,0) * .8)}
+/* From the stop before the door (380) into the doorway: the remaining steps. */
+.threshold.is-open .th-walker,.threshold.th-pre.th-walkin.is-open .th-walker,.threshold.is-open .th-floorshadow,.threshold.th-pre.th-walkin.is-open .th-floorshadow{transform:translateX(230px)}
+.threshold.is-open .th-shadow,.threshold.th-pre.th-walkin.is-open .th-shadow{transform:translateX(230px)}

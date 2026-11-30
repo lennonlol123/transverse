@@ -57,11 +57,15 @@ def main():
     terms = json.loads((ROOT / 'ui/display-terms.json').read_text())['terms']
     adapter = (ROOT / 'ui/skin-adapter.js').read_text().replace('__TV_PUBLIC_ART__', json.dumps(art, separators=(',', ':')))
     adapter = adapter.replace('__TV_TERMS__', json.dumps(terms, separators=(',', ':')))
+    scenes = sorted(f'art/scenes/{f.name}' for f in (ROOT / 'ui/art/scenes').glob('u*.webp')) if (ROOT / 'ui/art/scenes').is_dir() else []
+    adapter = adapter.replace('__TV_SCENES__', json.dumps(scenes, separators=(',', ':')))
+    opps = sorted(f'art/opponents/{f.name}' for f in (ROOT / 'ui/art/opponents').glob('u*-ep*-en*-[123].webp')) if (ROOT / 'ui/art/opponents').is_dir() else []
+    adapter = adapter.replace('__TV_OPPONENTS__', json.dumps(opps, separators=(',', ':')))
     assert '__TV_' not in adapter
     marker = "  <script>\n    'use strict';\n    const $"
     assert marker in html
     i18n = (ROOT / 'ui/i18n.js').read_text()
-    guide = (ROOT / 'ui/guide.js').read_text()
+    guide = '\n'.join((ROOT / 'ui' / n).read_text() for n in ['guide.js', 'actor.js', 'stage.js', 'arena.js'])
     html = html.replace(marker, '<script>' + i18n + '</script><script>' + adapter + '</script><script>' + guide + '</script><script src="src/local-api.js"></script>\n' + marker, 1)
     old = """    async function request(path, body) {
       const opts = { cache:'no-store', headers:{'X-AGII-Token':token}, signal:AbortSignal.timeout(10000) };

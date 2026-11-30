@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const VERSION = 'public-browser-demo-v1';
-  const INTERFACE = 'transverse-white-v13';
+  const INTERFACE = 'transverse-white-v15';
   const CONSENT = 'transverse-consent-1';
   const DB = 'transverse-v1';
   const PLAYED = 'tv-has-played-v1';
@@ -159,14 +159,19 @@
   // portrait screen that frame would show only the bare wall between the traveller and the door, so the stage is
   // framed around the two of them (meet) and the wall and floor simply run on above and below; the doors already
   // crossed then stand between the traveller and the next door. Returns the stage-unit → screen mapping.
-  const TALL_BOX = [380, 150, 900, 760];
-  let tallStage = false, marksShown = 0;
+  // Framed from further back (2026-11-30, user: the traveller and the door should be a small part of a large stage).
+  const WIDE_BOX = [-838, -200, 2560, 1600];   // the next door about three quarters across, a long walk to it
+  const TALL_BOX = [250, 20, 1160, 980];
+  let tallStage = false, marksShown = 0, walkStart = -900;
+  const WALK_END = 380;                              // where the traveller stops, just before the door
   function frameStage() {
     const svg = document.querySelector('.th-stage');
     const W = innerWidth, H = innerHeight, tall = W < H;
-    const [x, y, w, h] = tall ? TALL_BOX : [0, 0, 1440, 900];
+    const [x, y, w, h] = tall ? TALL_BOX : WIDE_BOX;
     const k = tall ? Math.min(W / w, H / h) : Math.max(W / w, H / h);
     const ox = (W - w * k) / 2 - x * k, oy = (H - h * k) / 2 - y * k;
+    // The walk starts near the left of what is on screen (the traveller's own x is 442 in stage units).
+    walkStart = Math.min(0, (-ox / k) + (W / k) * 0.1 - 442);
     if (svg) {
       svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
       svg.setAttribute('preserveAspectRatio', tall ? 'xMidYMid meet' : 'xMidYMid slice');
@@ -245,6 +250,37 @@
       requestAnimationFrame(step);
     });
   }
+  // The walk to the door is the loading indicator (2026-11-30, user): while the next Universe is being prepared the
+  // traveller walks toward the door, slowing as it waits; once the world is ready it takes the last steps and stops
+  // before the door, and only then can the door be opened. If the world is ready already, it simply walks there.
+  function setWalk(x, y = 0) {
+    const st = document.getElementById('threshold'); if (!st) return;
+    st.style.setProperty('--walk-x', x.toFixed(1) + 'px'); st.style.setProperty('--walk-y', y.toFixed(1) + 'px');
+    // The shadow thins as the traveller nears the door (it would otherwise lie across the door and its light).
+    const p = Math.max(0, Math.min(1, (x - walkStart) / ((WALK_END - walkStart) || 1)));
+    st.style.setProperty('--walk-p', p.toFixed(3));
+  }
+  function walkToDoor(until) {
+    const start = walkStart, end = WALK_END;
+    let settled = !until; if (until) until.then(() => { settled = true; }, () => { settled = true; });
+    if (REDUCE()) return (until || Promise.resolve()).catch(() => {}).then(() => setWalk(end));
+    const smooth = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    return new Promise(resolve => {
+      const t0 = performance.now(); let p = 0, from = null, at = 0, span = 0;
+      const step = now => {
+        const t = now - t0;
+        if (!settled) p = 0.86 * (1 - Math.exp(-t / 6000));
+        else {
+          if (from === null) { from = p; at = now; span = from < 0.05 ? 2200 : 700 + 1400 * (1 - from); }
+          const k = Math.min(1, (now - at) / span); p = from + (1 - from) * smooth(k);
+          if (k >= 1) { setWalk(end); return resolve(); }
+        }
+        setWalk(start + p * (end - start), -Math.abs(Math.sin(t / 190)) * 5);
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
   async function stageIn(stage, first) {
     leafRun++; setLeaf(AJAR);
     stage.classList.remove('is-open', 'th-ready', 'th-walkin', 'th-walking', 'th-look', 'th-sealed', 'th-curtain-up', 'th-lit');
@@ -284,6 +320,7 @@
     document.getElementById('thNextArt').setAttribute('href', `art/u${universe}-scene.webp`);
     document.getElementById('thSeal').setAttribute('fill', crossed ? HUE[crossed - 1] : 'none');
     frameStage();
+    setWalk(walkStart);
     journeyMarks(crossed, true);
     const button = document.getElementById('thresholdOpen');
     button.disabled = true;
@@ -301,15 +338,7 @@
     stage.classList.add('th-look'); await wait(800);
     // The door opens only onto a world that is ready: if the next Universe (or, on a first visit, the game itself)
     // is still loading, say so quietly where the button will be, and wait here rather than behind an open door.
-    if (opts.until) {
-      let settled = false; opts.until.then(() => { settled = true; }, () => { settled = true; });
-      await new Promise(r => setTimeout(r, 0));
-      if (!settled) {
-        const note = document.getElementById('thWait'); note.hidden = false;
-        await opts.until.catch(() => {});
-        note.hidden = true;
-      }
-    }
+    await walkToDoor(opts.until);
     stage.classList.add('th-ready');
     button.disabled = false; button.focus();
     button.onmouseenter = () => { if (!button.disabled) swingLeaf(PEEK, 380); };
@@ -332,6 +361,7 @@
     const stage = document.getElementById('threshold');
     if (!stage) return;
     stage.classList.add('th-finale-mode');
+    setWalk(0);
     stage.dataset.next = '5';
     document.getElementById('thresholdTitle').textContent = I18N.fmt ? I18N.fmt.where(5) : 'UNIVERSE 05 / 05';
     document.getElementById('thSeal').setAttribute('fill', HUE[4]);

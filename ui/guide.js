@@ -2,8 +2,8 @@
  * each part of the page is and how to use it: the scene, YOU | TURN | THEM, the hand, the keys and the typed line, the
  * working note and the Record. It explains the page only. It says nothing about what cards do, how opponents behave
  * or how to win; where it describes the game's own words (END, RESET, LEAVE, the working note) it repeats what the
- * game's prompt already says. Opens by itself once per browser, the first time the game is ready for a move, after
- * the door; GUIDE in the top bar opens it again. Esc or Skip closes it. */
+ * game's prompt already says. Opens by itself once per playthrough, in the Universe 1 camp, when the game is first ready
+ * for a move; GUIDE in the top bar opens it again. Esc or Skip closes it. */
 (function () {
   'use strict';
   const KEY = 'tv-guide-v1';
@@ -34,8 +34,11 @@
   const UI = {en: {skip: 'Skip', back: 'Back', next: 'Next', done: 'Start', guide: 'Guide'},
               zh: {skip: '跳过', back: '上一步', next: '下一步', done: '开始', guide: '指引'}};
   const ui = k => UI[zh() ? 'zh' : 'en'][k];
-  const seen = () => { try { return localStorage.getItem(KEY) === 'done'; } catch (_) { return true; } };
-  const markSeen = () => { try { localStorage.setItem(KEY, 'done'); } catch (_) {} };
+  // Once per playthrough, in the Universe 1 camp (2026-11-30, user: the guide belongs in the camp). Remembered per run ID.
+  const runKey = () => `${KEY}:${(window.TVLocal && TVLocal.runId && TVLocal.runId()) || 'local'}`;
+  const seen = () => { try { return localStorage.getItem(runKey()) === 'done'; } catch (_) { return true; } };
+  const markSeen = () => { try { localStorage.setItem(runKey(), 'done'); } catch (_) {} };
+  const inCamp = () => /\bCamp\b/.test((document.querySelector('.tv-caption') || {}).textContent || '') && document.body.dataset.universe === '1';
   const visible = el => { if (!el || el.closest('[hidden]')) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4; };
 
   let root = null, dim = null, hole = null, card = null, steps = [], index = 0, opener = null;
@@ -106,7 +109,30 @@
   }
   function open() {
     if (root) return;
-    steps = STEPS.filter(s => !s.at || visible(document.querySelector(s.at)));
+    // In the arena the Record is a drawer, folded by default: point at its button instead.
+    const arena = document.body.classList.contains('tv-arena') && document.body.dataset.panel !== 'open';
+    const noteKey = document.body.classList.contains('tv-arena') && document.body.dataset.note !== 'open';
+    // The arena spreads the panels over a full-window scene: point at the place tag, and at YOU and THEM separately.
+    const ARENA = {
+      '#viewport': [{at: '.tv-caption',
+        en: ['Where you are', 'The tag at the upper left says where you are: the camp, or which Episode and Encounter. The world fills the screen; your opponent stands ahead of you, to the right.'],
+        zh: ['身在何处', '左上角的标签告诉你身在何处：营地，或第几世、第几场。整个画面就是你所在的世界；对手站在你前方偏右。']}],
+      '#hud': [
+        {at: '.hud-you',
+         en: ['You', 'Your state, as the game shows it, above the traveller. The turn number is at the top of the screen. A value that changes is briefly highlighted.'],
+         zh: ['你', '你的状态，以游戏显示的为准，显示在旅人上方。回合数在屏幕顶部。数值变化时会短暂高亮。']},
+        {at: '.hud-them',
+         en: ['Them', 'Your opponent\u2019s name and state, as the game shows them.'],
+         zh: ['对手', '对手的名字和状态，以游戏显示的为准。']}],
+    };
+    const arenaOn = document.body.classList.contains('tv-arena');
+    steps = STEPS.flatMap(s => arenaOn && ARENA[s.at] ? ARENA[s.at] : [s]).map(s => noteKey && s.at === '#workNoteBox' ? {...s, at: '#tvNoteBtn',
+      en: [s.en[0], s.en[1] + ' In this view it opens from NOTE above the keys.'],
+      zh: [s.zh[0], s.zh[1] + '在这个画面里，点按键上方的\u201c便签\u201d打开。']} : s)
+      .map(s => arena && s.at === '.journal' ? {...s, at: '#tvRecordBtn',
+      en: [s.en[0], s.en[1] + ' In this view the Record is folded away: RECORD at the top opens it; the latest feedback also shows at the upper left.'],
+      zh: [s.zh[0], s.zh[1] + '在这个画面里，记录平时收起：点顶部的\u201c记录\u201d打开；最近一次反馈也会显示在左上角。']} : s)
+      .filter(s => !s.at || visible(document.querySelector(s.at)));
     if (steps.length < 2) return;
     opener = document.activeElement;
     build(); markSeen();
@@ -143,7 +169,10 @@
     button();
     if (seen() || root || timer) return;
     if (!ready()) return;
-    timer = setTimeout(() => { timer = null; if (!seen() && !root && ready()) open(); }, 700);   // let the panels settle first
+    // The caption may say "Camp" a moment after the first screen: look again for a few seconds.
+    let tries = 0;
+    const look = () => { timer = null; if (seen() || root || !ready()) return; if (inCamp()) open(); else if (++tries < 8) timer = setTimeout(look, 500); };
+    timer = setTimeout(look, 900);   // let the panels settle first
   }
   document.addEventListener('DOMContentLoaded', () => {
     new MutationObserver(check).observe(document.body, {attributes: true, attributeFilter: ['data-phase', 'class', 'data-sheet'], subtree: false});
